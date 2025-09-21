@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body { background: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
+        h2, h3 { color: #2c3e50; }
+        .admin-header { text-align: center; margin-bottom: 2rem; }
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .user-table th, .user-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e1e5ea;
+            text-align: left;
+        }
+        .user-table th { background: #2980b9; color: #fff; }
+        .user-table tr:last-child td { border-bottom: none; }
+        .btn { display: inline-block; background: #2980b9; color: #fff; padding: 0.5rem 1.5rem; border-radius: 5px; text-decoration: none; margin: 0.2rem 0.2rem 0.2rem 0; transition: background 0.2s; border: none; font-size: 1rem; cursor: pointer; }
+        .btn-secondary { background: #7f8c8d; }
+        .btn-danger { background: #e74c3c; }
+        .btn:hover { background: #1a5a85; }
+        .btn-secondary:hover { background: #636e72; }
+        .btn-danger:hover { background: #c0392b; }
+        .property-card {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .property-card img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px 0 0 10px;
+        }
+        .property-card-content {
+            padding: 1.5rem 2rem;
+            flex: 1;
+        }
+        .property-card-content h3 { margin-top: 0; margin-bottom: 0.7rem; font-size: 1.5rem; }
+        .property-card-content p { margin: 0.3rem 0; color: #555; }
+        .property-card-content .price { color: #27ae60; font-size: 1.2rem; font-weight: bold; }
+        @media (max-width: 700px) {
+            .property-card { flex-direction: column; max-width: 100%; }
+            .property-card img { width: 100%; height: 180px; border-radius: 10px 10px 0 0; }
+            .property-card-content { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Admin Dashboard</h2>
+
+    <h3>Manage Users</h3>
+    <table class="user-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${allUsers}">
+            <td th:text="${user.id}">1</td>
+            <td th:text="${user.name}">John Doe</td>
+            <td th:text="${user.email}">john.doe@example.com</td>
+            <td th:text="${user.role}">CUSTOMER</td>
+            <td>
+                <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-secondary">Edit</a>
+                <form th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this user? This cannot be undone.');">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Pending Property Listings</h3>
+    <div th:if="${#lists.isEmpty(pendingProperties)}">
+        <p>No properties pending approval.</p>
+    </div>
+    <div th:each="property : ${pendingProperties}" class="property-card" th:if="${!property.approved}">
+        <img th:src="${property.imageUrl ?: 'https://via.placeholder.com/200x150?text=No+Image'}" alt="Property Image">
+        <div class="property-card-content">
+            <h3 th:text="${property.title}">Property Title</h3>
+            <p th:text="${property.description}"></p>
+            <p class="price" th:text="${'$' + #numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}"></p>
+            <p><strong th:text="${property.type}">Type</strong> in <span th:text="${property.location}">Location</span></p>
+            <p>Owner: <span th:text="${property.owner.name}"></span></p>
+            <a th:href="@{/properties/{id}(id=${property.id})}" class="btn">View Details</a>
+            <form th:action="@{/admin/properties/{id}/approve(id=${property.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn">Approve</button>
+            </form>
+            <form th:action="@{/admin/properties/{id}/delete(id=${property.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this property?');">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <h3>All Approved Properties</h3>
+    <div th:if="${#lists.isEmpty(allProperties)}">
+        <p>No approved properties yet.</p>
+    </div>
+    <div th:each="property : ${allProperties}" class="property-card">
+        <img th:src="${property.imageUrl ?: 'https://via.placeholder.com/200x150?text=No+Image'}" alt="Property Image">
+        <div class="property-card-content">
+            <h3 th:text="${property.title}">Property Title</h3>
+            <p th:text="${property.description}"></p>
+            <p class="price" th:text="${'$' + #numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}"></p>
+            <p><strong th:text="${property.type}">Type</strong> in <span th:text="${property.location}">Location</span></p>
+            <p>Owner: <span th:text="${property.owner.name}"></span></p>
+            <a th:href="@{/properties/{id}(id=${property.id})}" class="btn">View Details</a>
+            <form th:action="@{/admin/properties/{id}/delete(id=${property.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this property?');">Delete</button>
+            </form>
+            <!-- Option to unapprove if needed -->
+            <!--
+            <form th:action="@{/admin/properties/{id}/unapprove(id=${property.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-secondary" onclick="return confirm('Are you sure you want to unapprove this property?');">Unapprove</button>
+            </form>
+            -->
+        </div>
+    </div>
+</div>
+</body>
+</html>

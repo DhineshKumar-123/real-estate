@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title ?: 'Real Estate Platform'}"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><a th:href="@{/}" style="color: white; text-decoration: none;">Real Estate Platform</a></h1>
+            <nav>
+                <ul>
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Login</a></li>
+                    <li sec:authorize="!isAuthenticated()"><a th:href="@{/register}">Register</a></li>
+                    <li sec:authorize="hasAnyAuthority('CUSTOMER')"><a th:href="@{/dashboard}">My Dashboard</a></li>
+                    <li sec:authorize="hasAuthority('ADMIN')"><a th:href="@{/admin/dashboard}">Admin Dashboard</a></li>
+                    <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Success/Error messages -->
+        <div th:if="${successMessage}" class="success-message">
+            <p th:text="${successMessage}"></p>
+        </div>
+        <div th:if="${errorMessage}" class="error-message">
+            <p th:text="${errorMessage}"></p>
+        </div>
+
+        <th:block layout:fragment="content"></th:block>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Real Estate Platform. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

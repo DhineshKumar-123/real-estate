@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body { background: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
+        .login-container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            max-width: 400px;
+            margin: 3rem auto;
+            padding: 2.5rem 2rem 2rem 2rem;
+        }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { font-weight: 500; color: #34495e; }
+        input { width: 100%; padding: 0.5rem; border: 1px solid #d1d8e0; border-radius: 5px; margin-top: 0.3rem; font-size: 1rem; }
+        button[type="submit"] {
+            background: #2980b9;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover { background: #1a5a85; }
+        .error-message { color: #e74c3c; margin-bottom: 1rem; text-align: center; }
+        .success-message { color: #27ae60; margin-bottom: 1rem; text-align: center; }
+        .register-link { text-align: center; margin-top: 1.5rem; }
+        .register-link a { color: #2980b9; text-decoration: none; }
+        .register-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="login-container" layout:fragment="content">
+    <h2>Login</h2>
+    <div th:if="${param.error}" class="error-message">
+        <p>Invalid username or password.</p>
+    </div>
+    <div th:if="${param.logout}" class="success-message">
+        <p>You have been logged out.</p>
+    </div>
+    <div th:if="${successMessage}" class="success-message">
+        <p th:text="${successMessage}"></p>
+    </div>
+    <form th:action="@{/login}" method="post" th:object="${userLoginDto}">
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="username" th:field="*{email}" required>
+            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" th:field="*{password}" required>
+            <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <button type="submit">Login</button>
+        </div>
+    </form>
+    <div class="register-link">
+        <p>Don't have an account? <a th:href="@{/register}">Register here</a></p>
+    </div>
+</div>
+</body>
+</html>

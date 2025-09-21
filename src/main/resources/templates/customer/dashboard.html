@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title>Customer Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body {
+            background: #f4f6f8;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        h2, h3 {
+            color: #2c3e50;
+        }
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .btn {
+            display: inline-block;
+            background: #2980b9;
+            color: #fff;
+            padding: 0.5rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+            transition: background 0.2s;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: #7f8c8d;
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn:hover {
+            background: #1a5a85;
+        }
+        .btn-secondary:hover {
+            background: #636e72;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .property-card {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .property-card img {
+            width: 220px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px 0 0 10px;
+        }
+        .property-card-content {
+            padding: 1.5rem 2rem;
+            flex: 1;
+        }
+        .property-card-content h3 {
+            margin-top: 0;
+            margin-bottom: 0.7rem;
+            font-size: 1.5rem;
+        }
+        .property-card-content p {
+            margin: 0.3rem 0;
+            color: #555;
+        }
+        .property-card-content .price {
+            color: #27ae60;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .property-card-content .status {
+            font-weight: bold;
+            color: #f39c12;
+        }
+        .property-card-content .status.approved {
+            color: #27ae60;
+        }
+        @media (max-width: 700px) {
+            .property-card {
+                flex-direction: column;
+                max-width: 100%;
+            }
+            .property-card img {
+                width: 100%;
+                height: 180px;
+                border-radius: 10px 10px 0 0;
+            }
+            .property-card-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="dashboard-header">
+        <h2>My Dashboard</h2>
+        <a th:href="@{/properties/new}" class="btn">+ List New Property</a>
+    </div>
+    <h3 style="text-align:center; margin-bottom:2rem;">My Property Listings</h3>
+    <div th:if="${#lists.isEmpty(properties)}" style="text-align:center;">
+        <p>You have no properties listed yet. <a th:href="@{/properties/new}" class="btn">List your first property!</a></p>
+    </div>
+    <div th:each="property : ${properties}" class="property-card">
+        <img th:src="${property.imageUrl ?: 'https://via.placeholder.com/220x160?text=No+Image'}" alt="Property Image">
+        <div class="property-card-content">
+            <h3 th:text="${property.title}">Property Title</h3>
+            <p th:text="${property.description}"></p>
+            <p class="price" th:text="${'$' + #numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}"></p>
+            <p><strong th:text="${property.type}">Type</strong> in <span th:text="${property.location}">Location</span></p>
+            <p class="status" th:classappend="${property.approved} ? 'approved' : ''">
+                Status: <span th:text="${property.approved ? 'Approved' : 'Pending Approval'}"></span>
+            </p>
+            <div style="margin-top:1rem;">
+                <a th:href="@{/properties/{id}(id=${property.id})}" class="btn">View</a>
+                <a th:href="@{/properties/edit/{id}(id=${property.id})}" class="btn btn-secondary">Edit</a>
+                <form th:action="@{/properties/delete/{id}(id=${property.id})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this property?');">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

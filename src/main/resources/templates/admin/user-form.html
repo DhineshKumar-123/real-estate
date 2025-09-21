@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title>Edit User</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body { background: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
+        .user-form-container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            max-width: 400px;
+            margin: 3rem auto;
+            padding: 2.5rem 2rem 2rem 2rem;
+        }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { font-weight: 500; color: #34495e; }
+        input, select { width: 100%; padding: 0.5rem; border: 1px solid #d1d8e0; border-radius: 5px; margin-top: 0.3rem; font-size: 1rem; }
+        button[type="submit"], .btn { background: #2980b9; color: #fff; border: none; padding: 0.7rem 2rem; border-radius: 5px; font-size: 1.1rem; cursor: pointer; width: 100%; margin-top: 1rem; transition: background 0.2s; text-align: center; text-decoration: none; display: block; }
+        button[type="submit"]:hover, .btn:hover { background: #1a5a85; }
+        .btn-secondary { background: #7f8c8d; }
+        .btn-secondary:hover { background: #636e72; }
+        .error-message { color: #e74c3c; margin-bottom: 1rem; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="user-form-container" layout:fragment="content">
+    <h2>Edit User</h2>
+    <form th:action="@{/admin/users/{id}/edit(id=${userId})}" method="post" th:object="${userDto}">
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" th:field="*{name}" required>
+            <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" th:field="*{email}" required>
+            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="role">Role:</label>
+            <select id="role" th:field="*{role}" required>
+                <option th:each="userRole : ${T(com.realestate.platform.entity.Role).values()}"
+                        th:value="${userRole}"
+                        th:text="${userRole}">
+                </option>
+            </select>
+            <p th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="error-message"></p>
+        </div>
+        <div th:if="${#fields.hasGlobalErrors()}" class="error-message">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <div class="form-group">
+            <button type="submit">Update User</button>
+            <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

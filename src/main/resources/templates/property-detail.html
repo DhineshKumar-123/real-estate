@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title th:text="${property.title} + ' - Real Estate Platform'"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body { background: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
+        .property-detail-container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            max-width: 700px;
+            margin: 3rem auto;
+            padding: 2.5rem 2rem 2rem 2rem;
+        }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 2rem; }
+        h3 { color: #2980b9; margin-bottom: 1rem; }
+        .property-detail img {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .property-detail p { color: #555; margin: 0.5rem 0; }
+        .property-detail .price { color: #27ae60; font-size: 1.2rem; font-weight: bold; }
+        .property-detail .status { font-weight: bold; color: #f39c12; }
+        .property-detail .status.approved { color: #27ae60; }
+        .btn { display: inline-block; background: #2980b9; color: #fff; padding: 0.5rem 1.5rem; border-radius: 5px; text-decoration: none; margin-bottom: 1.5rem; transition: background 0.2s; border: none; font-size: 1rem; cursor: pointer; }
+        .btn-secondary { background: #7f8c8d; }
+        .btn:hover { background: #1a5a85; }
+        .btn-secondary:hover { background: #636e72; }
+        @media (max-width: 700px) {
+            .property-detail-container { padding: 1rem; }
+            .property-detail img { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="property-detail-container" layout:fragment="content">
+    <a th:href="@{/}" class="btn btn-secondary">Back to Home</a>
+    <h2>Property Details</h2>
+    <div class="property-detail">
+        <img th:src="${property.imageUrl ?: 'https://via.placeholder.com/600x400?text=No+Image'}" alt="Property Image">
+        <h3 th:text="${property.title}"></h3>
+        <p><strong>Description:</strong> <span th:text="${property.description}"></span></p>
+        <p><strong>Price:</strong> <span class="price" th:text="${'$' + #numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}"></span></p>
+        <p><strong>Type:</strong> <span th:text="${property.type}"></span></p>
+        <p><strong>Location:</strong> <span th:text="${property.location}"></span></p>
+        <p><strong>Listed by:</strong> <span th:text="${property.owner.name}"></span> (<span th:text="${property.owner.email}"></span>)</p>
+        <p><strong>Date Listed:</strong> <span th:text="${#temporals.format(property.dateListed, 'dd-MM-yyyy HH:mm')}"></span></p>
+        <p class="status" th:classappend="${property.approved} ? 'approved' : ''">
+            <strong>Status:</strong> <span th:text="${property.approved ? 'Approved' : 'Pending Approval'}"></span>
+        </p>
+    </div>
+</div>
+</body>
+</html>

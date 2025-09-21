@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title th:text="${propertyDto.id == null ? 'List New Property' : 'Edit Property'}"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body { background: #f4f6f8; font-family: 'Segoe UI', Arial, sans-serif; }
+        .property-form-container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            max-width: 500px;
+            margin: 3rem auto;
+            padding: 2.5rem 2rem 2rem 2rem;
+        }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { font-weight: 500; color: #34495e; }
+        input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #d1d8e0; border-radius: 5px; margin-top: 0.3rem; font-size: 1rem; }
+        textarea { resize: vertical; }
+        button[type="submit"] {
+            background: #2980b9;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover { background: #1a5a85; }
+        .error-message { color: #e74c3c; margin-bottom: 1rem; text-align: center; }
+        .success-message { color: #27ae60; margin-bottom: 1rem; text-align: center; }
+        .current-image {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .current-image img {
+            max-width: 200px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(44,62,80,0.10);
+        }
+    </style>
+</head>
+<body>
+<div class="property-form-container" layout:fragment="content">
+    <h2 th:text="${propertyDto.id == null ? 'List New Property' : 'Edit Property'}"></h2>
+    <form th:action="${propertyDto.id == null ? @{/properties/new} : @{/properties/edit/{id}(id=${propertyDto.id})}}"
+          method="post"
+          th:object="${propertyDto}"
+          enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}" th:if="${propertyDto.id != null}" />
+        <input type="hidden" th:field="*{existingImageUrl}" th:if="${propertyDto.existingImageUrl != null}" />
+        <div class="form-group">
+            <label for="title">Title:</label>
+            <input type="text" id="title" th:field="*{title}" required>
+            <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" th:field="*{description}" rows="5" required></textarea>
+            <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="price">Price:</label>
+            <input type="number" id="price" th:field="*{price}" step="0.01" required>
+            <p th:if="${#fields.hasErrors('price')}" th:errors="*{price}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="type">Type:</label>
+            <select id="type" th:field="*{type}" required>
+                <option value="">Select Type</option>
+                <option th:each="propType : ${propertyTypes}"
+                        th:value="${propType}"
+                        th:text="${propType}">
+                </option>
+            </select>
+            <p th:if="${#fields.hasErrors('type')}" th:errors="*{type}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="location">Location:</label>
+            <input type="text" id="location" th:field="*{location}" required>
+            <p th:if="${#fields.hasErrors('location')}" th:errors="*{location}" class="error-message"></p>
+        </div>
+        <div class="form-group">
+            <label for="imageFile">Property Image:</label>
+            <input type="file" id="imageFile" name="imageFile" accept="image/*">
+            <p th:if="${#fields.hasErrors('imageFile')}" th:errors="*{imageFile}" class="error-message"></p>
+            <div th:if="${propertyDto.existingImageUrl}" class="current-image">
+                <p>Current Image:</p>
+                <img th:src="${propertyDto.existingImageUrl}" alt="Current Property Image">
+            </div>
+        </div>
+        <div th:if="${#fields.hasGlobalErrors()}" class="error-message" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+        <div class="form-group">
+            <button type="submit" th:text="${propertyDto.id == null ? 'List Property' : 'Update Property'}"></button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

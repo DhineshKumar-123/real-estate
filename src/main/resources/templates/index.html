@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/main-layout}">
+<head>
+    <title>Home - Real Estate Platform</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <style>
+        body {
+            background: #f4f6f8;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        h2, h3 {
+            color: #2c3e50;
+        }
+        .search-form {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .search-form h3 {
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        label {
+            font-weight: 500;
+            color: #34495e;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d8e0;
+            border-radius: 5px;
+            margin-top: 0.3rem;
+            font-size: 1rem;
+        }
+        button[type="submit"] {
+            background: #2980b9;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover {
+            background: #1a5a85;
+        }
+        .property-card {
+            display: flex;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .property-card img {
+            width: 220px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px 0 0 10px;
+        }
+        .property-card-content {
+            padding: 1.5rem 2rem;
+            flex: 1;
+        }
+        .property-card-content h3 {
+            margin-top: 0;
+            margin-bottom: 0.7rem;
+            font-size: 1.5rem;
+        }
+        .property-card-content p {
+            margin: 0.3rem 0;
+            color: #555;
+        }
+        .property-card-content .price {
+            color: #27ae60;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .btn {
+            display: inline-block;
+            background: #2980b9;
+            color: #fff;
+            padding: 0.5rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #1a5a85;
+        }
+        @media (max-width: 700px) {
+            .property-card {
+                flex-direction: column;
+                max-width: 100%;
+            }
+            .property-card img {
+                width: 100%;
+                height: 180px;
+                border-radius: 10px 10px 0 0;
+            }
+            .property-card-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    
+    <h2 style="text-align:center; margin-bottom:2rem;">Welcome to our Real Estate Platform!</h2>
+
+    <div class="search-form">
+        <h3>Search Properties</h3>
+        <form th:action="@{/properties/search}" method="get" th:object="${searchPropertyDto}">
+            <div class="form-group">
+                <label for="location">Location:</label>
+                <input type="text" id="location" name="location" th:value="${location}"/>
+            </div>
+            <div class="form-group">
+                <label for="minPrice">Min Price:</label>
+                <input type="number" id="minPrice" name="minPrice" th:value="${minPrice}"/>
+            </div>
+            <div class="form-group">
+                <label for="maxPrice">Max Price:</label>
+                <input type="number" id="maxPrice" name="maxPrice" th:value="${maxPrice}"/>
+            </div>
+            <div class="form-group">
+                <label for="type">Type:</label>
+                <select id="type" name="type">
+                    <option value="">Any</option>
+                    <option th:each="propType : ${propertyTypes}"
+                            th:value="${propType}"
+                            th:text="${propType}"
+                            th:selected="${propType == type}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="keyword">Keywords (Title/Description):</label>
+                <input type="text" id="keyword" name="keyword" th:value="${keyword}"/>
+            </div>
+            <div class="form-group">
+                <button type="submit">Search</button>
+            </div>
+        </form>
+		
+    </div>
+
+    <h3 style="text-align:center; margin-top:3rem;">Available Properties</h3>
+    <div th:if="${#lists.isEmpty(properties)}">
+        <p>No properties found.</p>
+    </div>
+    <div th:each="property : ${properties}" class="property-card">
+        <img th:src="${property.imageUrl ?: 'https://via.placeholder.com/220x160?text=No+Image'}" alt="Property Image">
+        <div class="property-card-content">
+            <h3 th:text="${property.title}">Property Title</h3>
+            <p th:text="${property.description}"></p>
+            <p class="price" th:text="${'$' + #numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}"></p>
+            <p><strong th:text="${property.type}">Type</strong> in <span th:text="${property.location}">Location</span></p>
+            <a th:href="@{/properties/{id}(id=${property.id})}" class="btn">View Details</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
